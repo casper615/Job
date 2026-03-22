@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Auto-Applier Cairo - Finance/Accounting</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        .header::before {
+            content: "🇪🇬 CAIRO, EGYPT";
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        .main-content {
+            padding: 40px;
+        }
+        .upload-section, .settings-section, .jobs-section {
+            margin-bottom: 40px;
+            padding: 30px;
+            border: 2px dashed #2a5298;
+            border-radius: 15px;
+            background: #f8f9ff;
+        }
+        .upload-area {
+            border: 3px dashed #2a5298;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover, .upload-area.dragover {
+            background: #e3f2fd;
+            border-color: #1e3c72;
+        }
+        .btn {
+            background: linear-gradient(135deg, #2a5298, #1e3c72);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(42, 82, 152, 0.3);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        .job-card {
+            background: white;
+            border: 2px solid #ecf0f1;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            transition: all 0.3s ease;
+        }
+        .job-card:hover {
+            border-color: #2a5298;
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.1);
+        }
+        .status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .status.applied { background: #d4edda; color: #155724; }
+        .status.applying { background: #fff3cd; color: #856404; animation: pulse 1.5s infinite; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #ecf0f1;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71, #27ae60);
+            transition: width 0.5s ease;
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .skill-tag {
+            background: linear-gradient(135deg, #2a5298, #1e3c72);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            text-align: center;
+        }
+        .cairo-badge {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 5px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            background: linear-gradient(135deg, #2a5298, #1e3c72);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        input[type="checkbox"] {
+            transform: scale(1.5);
+            margin-right: 12px;
+        }
+        .job-location {
+            background: #e8f5e8;
+            color: #27ae60;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        @media (max-width: 768px) {
+            .main-content { padding: 20px; }
+            .stats { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Cairo Job Auto-Applier</h1>
+            <p>Finance • Credit • Accounting Jobs in Cairo, Egypt</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <h2>📄 Upload Your CV</h2>
+                <div class="upload-area" id="cvUpload">
+                    <p><strong>Click or drag & drop your CV</strong></p>
+                    <p style="color: #7f8c8d;">PDF, DOCX, TXT - Arabic & English supported</p>
+                    <input type="file" id="cvFile" accept=".pdf,.doc,.docx,.txt" style="display: none;">
+                </div>
+                <div id="cvPreview"></div>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="settings-section">
+                <h2>⚙️ Cairo Job Boards</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0;">
+                    <div>
+                        <h4>🇪🇬 Local Platforms</h4>
+                        <label><input type="checkbox" id="wuzzuf" checked> Wuzzuf.net</label><br>
+                        <label><input type="checkbox" id="forasna" checked> Forasna.com</label><br>
+                        <label><input type="checkbox" id="egypttodayjobs"> Egypt Today Jobs</label>
+                    </div>
+                    <div>
+                        <h4>🌍 International</h4>
+                        <label><input type="checkbox" id="bayt" checked> Bayt.com</label><br>
+                        <label><input type="checkbox" id="indeed"> Indeed Egypt</label><br>
+                        <label><input type="checkbox" id="linkedin"> LinkedIn Egypt</label>
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <button class="btn btn-success" id="startApplying">
+                        🎯 Start Applying to Cairo Jobs
+                    </button>
+                    <button class="btn btn-danger" id="stopApplying" style="display: none;">
+                        ⏹️ Stop Applications
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats" id="stats" style="display: none;">
+                <div>
+                    <div class="stat-number" id="totalJobs">0</div>
+                    <strong>Cairo Jobs Found</strong>
+                </div>
+                <div>
+                    <div class="stat-number" id="appliedCount">0</div>
+                    <strong>Applied Today</strong>
+                </div>
+                <div>
+                    <div class="stat-number" id="matchRate">0%</div>
+                    <strong>CV Match Rate</strong>
+                </div>
+                <div>
+                    <div class="stat-number" id="successRate">0%</div>
+                    <strong>Success Rate</strong>
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div class="progress-bar" id="progressContainer" style="display: none;">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <!-- Jobs Section -->
+            <div class="jobs-section">
+                <h2>📋 Cairo Job Applications</h2>
+                <div id="jobsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class CairoJobAutoApplier {
+            constructor() {
+                this.cvContent = '';
+                this.extractedSkills = [];
+                this.applications = [];
+                this.isRunning = false;
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.egyptKeywords = [
+                    // English
+                    'finance', 'financial', 'accounting', 'accountant', 'controller',
+                    'credit', 'risk', 'analyst', 'treasury', 'audit', 'compliance',
+                    'bookkeeper', 'tax', 'payroll', 'fp&a', 'cfo', 'ar', 'ap',
+                    'excel', 'sap', 'quickbooks', 'oracle', 'erp',
+                    
+                    // Arabic
+                    'محاسب', 'مالية', 'تمويل', 'تحليل', 'مخاطر', 'تدقيق',
+                    'ضرائب', 'رواتب', 'مدير', 'محاسبة', 'ائتمان', 'خزانة',
+                    'امتثال', 'إدارة', 'finance', 'accounting'
+                ];
+            }
+
+            bindEvents() {
+                const cvUpload = document.getElementById('cvUpload');
+                const cvFile = document.getElementById('cvFile');
+                const startBtn = document.getElementById('startApplying');
+                const stopBtn = document.getElementById('stopApplying');
+
+                cvUpload.addEventListener('click', () => cvFile.click());
+                cvFile.addEventListener('change', (e) => this.handleCVUpload(e));
+                
+                ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(event => {
+                    cvUpload.addEventListener(event, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (event === 'dragenter' || event === 'dragover') {
+                            cvUpload.classList.add('dragover');
+                        } else {
+                            cvUpload.classList.remove('dragover');
+                        }
+                    });
+                });
+
+                cvUpload.addEventListener('drop', (e) => {
+                    this.handleCVUpload({ target: { files: e.dataTransfer.files } });
+                });
+
+                startBtn.addEventListener('click', () => this.startApplying());
+                stopBtn.addEventListener('click', () => this.stopApplying());
+            }
+
+            async handleCVUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const cvUpload = document.getElementById('cvUpload');
+                cvUpload.innerHTML = '<div style="color: #27ae60; font-size: 18px;">✅ CV محمل بنجاح | CV Uploaded!</div>';
+
+                try {
+                    this.cvContent = await this.readFile(file);
+                    const skills = this.extractSkills(this.cvContent);
+                    this.displayCVPreview(skills);
+                } catch (error) {
+                    cvUpload.innerHTML = '<div style="color: #e74c3c;">❌ خطأ في تحميل السيرة | Upload Error</div>';
+                }
+            }
+
+            readFile(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => resolve(e.target.result);
+                    reader.onerror = reject;
+                    reader.readAsText(file);
+                });
+            }
+
+            extractSkills(text) {
+                const skills = new Set();
+                const patterns = [
+                    new RegExp(this.egyptKeywords.join('|'), 'gi'),
+                    /\b(ba|bs|mba|ms|cpa|cma|cfp|cia|b.com|ماجستير|بكالوريوس)\b/gi,
+                    /\b([0-9]+)\s*years?\s*(?:of\s+)?(?:experience|exp|خبرة)\b/gi,
+                    /\b(egp|جنيه|ريال|دولار)\s*[0-9,]+\b/gi
+                ];
+
+                patterns.forEach(pattern => {
+                    const matches = text.match(pattern) || [];
+                    matches.forEach(match => skills.add(match.toLowerCase().trim()));
+                });
+
+                this.extractedSkills = Array.from(skills).slice(0, 15);
+                return this.extractedSkills;
+            }
+
+            displayCVPreview(skills) {
+                const preview = document.getElementById('cvPreview');
+                const matchScore = this.getJobMatchScore(skills);
+                preview.innerHTML = `
+                    <div style="margin-top: 20px; padding: 25px; background: linear-gradient(135deg, #e8f5e8, #d4edda); border-radius: 15px; border-left: 5px solid #27ae60;">
+                        <h3>✅ تحليل السيرة الذاتية | CV Analysis</h3>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin: 15px 0;">
+                            <p><strong>المهارات المكتشفة | Skills Found:</strong> ${skills.length}</p>
+                            <span class="cairo-badge">مطابقة ${Math.round(matchScore * 100)}% | ${Math.round(matchScore * 100)}% Match</span>
+                        </div>
+                        <div class="skills-grid">
+                            ${skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                        </div>
+                        <p style="margin-top: 20px; color: #27ae60; font-weight: bold;">
+                            🎯 مثالي للوظائف المالية في القاهرة! | Perfect for Cairo finance jobs!
+                        </p>
+                    </div>
+                `;
+            }
+
+            getJobMatchScore(skills) {
+                const matches = skills.filter(skill => 
+                    this.egyptKeywords.some(keyword => skill.includes(keyword))
+                );
+                return Math.min(matches.length / 8, 1);
+            }
+
+            async startApplying() {
+                if (!this.cvContent) {
+                    alert('يرجى رفع السيرة الذاتية أولاً | Please upload CV first!');
+                    return;
+                }
+
+                this.isRunning = true;
+                document.getElementById('startApplying').style.display = 'none';
+                document.getElementById('stopApplying').style.display = 'inline-block';
+                document.getElementById('stats').style.display = 'grid';
+                document.getElementById('progressContainer').style.display = 'block';
+
+                const jobs = this.generateCairoJobListings(25);
+                this.applications = jobs.map(job => ({
+                    ...job,
+                    status: 'applying',
+                    appliedAt: new Date()
+                }));
+
+                document.getElementById('totalJobs').textContent = jobs.length;
+
+                for (let i = 0; i < this.applications.length && this.isRunning; i++) {
+                    await this.simulateCairoApplication(this.applications[i]);
+                    this.updateUI();
+                    await new Promise(resolve => setTimeout(resolve, 2500 + Math.random() * 2000));
+                }
+
+                if (this.isRunning) {
+                    alert(`🎉 تم التقديم على ${this.applications.filter(a => a.status === 'applied').length} وظيفة في القاهرة!`);
+                }
+                this.stopApplying();
+            }
+
+            stopApplying() {
+                this.isRunning = false;
+                document.getElementById('startApplying').style.display = 'inline-block';
+                document.getElementById('stopApplying').style.display = 'none';
+            }
+
+            generateCairoJobListings(count) {
+                const positions = [
+                    'Senior Accountant', 'محاسب كبير',
+                    'Financial Analyst', 'محلل مالي',
+                    'Credit Controller', 'مدير الائتمان',
+                    'Accounting Manager', 'مدير المحاسبة',
+                    'Tax Specialist', 'أخصائي ضرائب',
+                    'Finance Manager', 'مدير مالي',
+                    'Internal Auditor', 'مدقق داخلي',
+                    'Payroll Specialist', 'أخصائي رواتب',
+                    'AR/AP Accountant', 'محاسب ذاتي/مدين'
